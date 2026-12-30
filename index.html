@@ -811,10 +811,10 @@ for(const [name,q] of Object.entries(chips)){const b=el('button','ghost',name);b
 /* voce */
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let voiceTurn=0,unlocked=false;
+/* Luca se Safari lo elenca; altrimenti nessuna voce: decide l'iPhone (quella scelta per l'italiano) */
 function voice(){const all=window.speechSynthesis?speechSynthesis.getVoices():[];
- const v=all.find(v=>/^it[-_]IT$/i.test(v.lang)&&/Luca|Diego|Federico/i.test(v.name))||all.find(v=>/^it[-_]/i.test(v.lang));
- return{v,man:!!v&&/Luca|Diego|Federico/i.test(v.name)}}
-function showVoice(){const {v,man}=voice();$('voiceName').textContent=v?v.name:'In caricamento';}
+ const v=all.find(v=>/^it[-_]IT$/i.test(v.lang)&&/Luca|Diego|Federico/i.test(v.name));return{v}}
+function showVoice(){const {v,man}=voice();$('voiceName').textContent=v?v.name:'Predefinita dell’iPhone';}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=showVoice;
 /* iPhone: la voce va sbloccata dentro un tocco */
 addEventListener('click',()=>{if(unlocked||!window.speechSynthesis)return;unlocked=true;try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}},true);
