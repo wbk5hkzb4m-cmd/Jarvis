@@ -811,10 +811,10 @@ for(const [name,q] of Object.entries(chips)){const b=el('button','ghost',name);b
 /* voce */
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let voiceTurn=0,unlocked=false;
-const MEN=[/luca/i,/diego|giuseppe|cosimo|gianni|rinaldo|benigno/i,/^reed/i,/^eddy/i,/^rocko/i];
-function voice(){const it=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>v.lang.replace('_','-').startsWith('it'));
- for(const re of MEN){const v=it.find(v=>re.test(v.name));if(v)return{v,man:true}}return{v:it.find(v=>v.lang.replace('_','-')==='it-IT'&&v.localService)||it[0],man:false}}
-function showVoice(){const {v,man}=voice();$('voiceName').textContent=v?v.name+(man?'':' (voce femminile)'):'In caricamento';}
+function voice(){const all=window.speechSynthesis?speechSynthesis.getVoices():[];
+ const v=all.find(v=>/^it[-_]IT$/i.test(v.lang)&&/Luca|Diego|Federico/i.test(v.name))||all.find(v=>/^it[-_]/i.test(v.lang));
+ return{v,man:!!v&&/Luca|Diego|Federico/i.test(v.name)}}
+function showVoice(){const {v,man}=voice();$('voiceName').textContent=v?v.name:'In caricamento';}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=showVoice;
 /* iPhone: la voce va sbloccata dentro un tocco */
 addEventListener('click',()=>{if(unlocked||!window.speechSynthesis)return;unlocked=true;try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}},true);
@@ -822,7 +822,7 @@ async function speak(text){
  if(!text)return;const turn=++voiceTurn,end=()=>{if(turn===voiceTurn&&mode==='talk')setMode('idle')};
  setMode('talk');beep(1175,.07);beep(1568,.09,.08);await new Promise(r=>setTimeout(r,200));if(turn!==voiceTurn)return;
  if(!window.speechSynthesis){say('Questo browser non ha la voce.');return end()}
- await new Promise(done=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=.95;const {v,man}=voice();if(v)u.voice=v;u.pitch=man?.85:.6;const t=setTimeout(done,3000+text.length*120);u.onend=u.onerror=()=>{clearTimeout(t);done()};speechSynthesis.speak(u)});end();
+ await new Promise(done=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=.88;u.pitch=.78;u.volume=1;const {v}=voice();if(v)u.voice=v;const t=setTimeout(done,3000+text.length*120);u.onend=u.onerror=()=>{clearTimeout(t);done()};speechSynthesis.speak(u)});end();
 }
 function hangUp(msg){inCall=false;document.body.classList.remove('call');voiceTurn++;if(rec){rec.onend=null;rec.abort();rec=null}if(window.speechSynthesis)speechSynthesis.cancel();$('call').textContent='Chiama Jarvis';setMode(busy?'think':'idle');say(msg||'')}
 function listen(){
@@ -850,7 +850,7 @@ function startCall(){
 }
 $('call').onclick=()=>inCall?hangUp():startCall();
 $('coreBtn').onclick=()=>{if(moved>10){moved=0;return}if(inCall&&paused){paused=false;return listen()}inCall?hangUp():startCall()};
-$('audioInfo').onclick=()=>{log('prova audio');speak('Buonasera signore. Sono Jarvis, mi sente?')};
+$('audioInfo').onclick=()=>{log('prova audio');speak('Buonasera. Sono JARVIS. Come posso assisterla?')};
 /* timer round */
 let timer=null;
 function stopTimer(label){clearInterval(timer);timer=null;$('timerBtn').textContent='Via';$('phase').textContent=label;$('time').textContent=mmss(+$('work').value);unlock(wake);wake=null}
